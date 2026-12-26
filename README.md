@@ -2,7 +2,7 @@
 
 > **Retired.** This is a part of a build that is no longer run, kept as a record of the method; for two DGX Sparks use [DGX 2X AmPLIfy](https://github.com/ProprietaryLegal/DGX-2X-AmPLIfy-DeepSeek-V4.1-Flash-1214-EXL3-2xDGX-Spark-TP2).
 
-Run native-format draft expert and dense weights on an x86 host with two NVLinked RTX 3090s, for a target served on two DGX Spark (GB10) nodes. The fastest historical arm beats the deployed quantized drafter's step time on the real pair while measured acceptance remains equal within noise. The strict fidelity gate still fails, and the arithmetic fix is in progress.
+This experiment ran native-format draft weights on two NVLinked RTX 3090s for a target on two DGX Sparks. The worker was fast in isolation, but later engine tests found no clear speed gain. It never entered production.
 
 **Hugging Face:** [Card and files](https://huggingface.co/ProprietaryLegal/dsv41-native-1017-drafter-sm86) · **DGX sPLIce:** [GitHub](https://github.com/ProprietaryLegal/DGX-sPLIce-DeepSeek-V4.1-Flash-2xDGX-Spark-2xRTX3090-drafter-x86-offload) · **Collection:** [All entries](https://huggingface.co/collections/ProprietaryLegal/deepseek-v41-flash-on-2x-dgx-spark-x86-offload-6adab604a517b426ded3916e)
 
@@ -12,20 +12,14 @@ Run native-format draft expert and dense weights on an x86 host with two NVLinke
 
 <!-- pli:blurb:end -->
 
-<!-- pli:update:2026-10-27:start -->
-
-**Update 2026-10-27:** the full DSV41 source is now public — [dsv41-offload](https://github.com/ProprietaryLegal/dsv41-offload) (every component; `production`, `main` and per-experiment `lane/*` branches), with focused repos for the [measurement harness](https://github.com/ProprietaryLegal/dsv41-window-harness) and [sampled drafting](https://github.com/ProprietaryLegal/dsv41-sampled-drafting). Status and lessons: [2026-10-27 post](https://github.com/ProprietaryLegal/pli-labs/blob/main/research/dgx-spark-offload/2026-10-27-status-and-code.md).
-
-<!-- pli:update:2026-10-27:end -->
-
+The [October 27 source archive](https://github.com/ProprietaryLegal/dsv41-offload) includes the production snapshot and experiment branches.
+See the [measurement harness](https://github.com/ProprietaryLegal/dsv41-window-harness), [sampled drafting](https://github.com/ProprietaryLegal/dsv41-sampled-drafting) and [October 27 project report](https://github.com/ProprietaryLegal/pli-labs/blob/main/research/dgx-spark-offload/2026-10-27-status-and-code.md).
 
 ## Status
 
-2026-10-23 — opt-in research: merged for opt-in integration only; fast on the real NVLink pair and acceptance-equal in offline replay, but the strict fidelity gate FAILS, the fix remains in progress, latency may change, and native arms are not serving in production.
+Testing ended on October 27, 2026. After changes to attention and FP32 head and Markov arithmetic, the pilots passed the state, unexplained-disagreement and KL checks. Both the corrected worker and an official GPU attention control fell outside the original attention tolerance. The cause remained unresolved.
 
-The latest corrected pilots pass the state, unexplained-disagreement and KL checks but still fail the attention gate. An official GPU attention component control also exceeds the reference attention band. That is an unresolved reference/arithmetic issue, not a waiver. There are no final corrected latency numbers to publish. The tables below describe the earlier arithmetic and must not be treated as a performance guarantee for the fix.
-
-This source copy contains the earlier benchmark/factory implementation. The newer arm-aware serving integration and active fidelity fix are not included here. It is not a turnkey production worker.
+This archive contains the earlier benchmark and factory. The timings below predate those corrections. The later serving integration and corrected worker are outside this package.
 
 ## What it is
 
@@ -50,7 +44,7 @@ Use it for kernel research, format decoding, numerical comparisons and controlle
 
 ## When not to use it
 
-Do not replace a production drafter with these arms yet. Component agreement, graph/eager equality and equal acceptance do not establish whole-drafter fidelity. Do not extrapolate solo-shard timings to complete remote rounds or engine token rates.
+Component agreement, graph/eager equality and equal acceptance do not establish whole-drafter fidelity. Do not extrapolate solo-shard timings to complete remote rounds or engine token rates.
 
 ## Requirements
 
@@ -62,7 +56,7 @@ Do not replace a production drafter with these arms yet. Component agreement, gr
 
 ## Measured effect
 
-All measurements below are historical, before the active fidelity correction. They concern the draft worker, with the public [EXL3 2.75 bpw target](https://huggingface.co/ProprietaryLegal/DeepSeek-V4.1-Flash-1017-EXL3-2.75bpw-LegalWeighted-DGX-Spark) used for captured acceptance. B denotes batch size; it is not an end-to-end concurrency throughput test. Context consists of benchmark windows or captured prefixes as specified.
+All measurements below are historical, before the arithmetic changes. They concern the draft worker, with the public [EXL3 2.75 bpw target](https://huggingface.co/ProprietaryLegal/DeepSeek-V4.1-Flash-1017-EXL3-2.75bpw-LegalWeighted-DGX-Spark) used for captured acceptance. B denotes batch size; it is not an end-to-end concurrency throughput test. Context consists of benchmark windows or captured prefixes as specified.
 
 Physical-pair tests ran on 2026-10-23 UTC with two NVLinked RTX 3090s at 325 W/card, synthetic benchmark windows, k = 5 and B1–B4. Each arm ran once, collecting 200 CUDA events per case after 0.5 s settling. Values are draft-step p50 in µs; output counts are shown per arm:
 
@@ -129,7 +123,7 @@ The following development screens ran on 2026-10-23 UTC on a solo RTX 3090 at 32
 | Alternative expert mode at T15 | About 250 µs vs 216 µs; slower | Rank 0 stage-specific shape screen; repeat count not reported |
 | FP8 main projection at M128 | About 563 µs vs 268 µs BF16; slower | Same-shard screen; synthetic rows; repeat count not reported |
 
-Register-tile/split sweeps did not beat the delivered dispatch. FP8 is selected only where measured useful. No unfinished corrected timing results are included.
+Register-tile/split sweeps did not beat the delivered dispatch. FP8 is selected only where measured useful.
 
 ## Upstream claims
 
@@ -157,13 +151,11 @@ Use `native_parity` only with your own compatible capture fixtures and external 
 
 ## Rollback
 
-For research, stop the experiment and choose the control `k2-tp2` arm in the benchmark factory. For a future serving integration, restore the previously qualified EXL3 worker, its matching identity, source/binary set and engine configuration, then recheck HELLO and a smoke request. Do not silently substitute a different arm under the same identity. No native production switch has been made here.
+To return to the control in the benchmark factory, stop the experiment and select `k2-tp2`. Keep the worker identity matched to its weights and configuration.
 
 ## Limits and known issues
 
-- Strict attention fidelity remains unresolved. The latest fix changes attention and FP32 head/Markov arithmetic; its final performance and broader qualification remain pending.
-- The earlier worker used a single-pass softmax with the sink inside its maximum. Official attention processes online key blocks, rounds probabilities per block and adds the sink last. This explains a policy difference but is not yet a complete diagnosis of the residual gate failure.
-- The latest corrected pilots remove the head self-check flags and pass the KL band, but fail attention. An official GPU component control also fails that band; no reference relaxation is assumed.
+- The earlier worker used a single-pass softmax with the sink inside its maximum. Official attention processes online key blocks, rounds probabilities per block and adds the sink last. That difference alone did not explain the remaining attention error.
 - Native-format expert/dense values, the retained K6 head representation and whole-drafter arithmetic fidelity are separate facts.
 - Physical-pair worker benchmarks are not complete in-engine native serving, remote-round cost or target-throughput qualification.
 - The standalone tree retains fixed paths, GPU admission placeholders and deployment-specific locks. It lacks the transport package and newer serving/fidelity modules. Configure external dependencies and review the integration before running GPU tools.
