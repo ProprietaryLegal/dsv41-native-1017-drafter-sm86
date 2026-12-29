@@ -1,10 +1,12 @@
 # Native DeepSeek-V4.1-Flash-1017 drafting on RTX 3090 SM86: MXFP4 / FP8 kernels for DGX Spark offload
 
-> **Retired.** This is a part of a build that is no longer run, kept as a record of the method; for two DGX Sparks use [DGX 2X AmPLIfy](https://github.com/ProprietaryLegal/DGX-2X-AmPLIfy-DeepSeek-V4.1-Flash-1214-EXL3-2xDGX-Spark-TP2).
+> **Retired.** PLI Labs retired DGX sPLIce for DeepSeek-V4.1-Flash-1017 on November 5, 2026. For DeepSeek-V4.1-Flash-1214 on two DGX Sparks, see [DGX Megaspeed Honeypot](https://github.com/ProprietaryLegal/DGX-MegaSpeed-Honeypot-DeepSeek-V4.1-Flash-1214-EXL3-2xDGX-Spark-TP2) ([weights](https://huggingface.co/ProprietaryLegal/DGX-MegaSpeed-Honeypot-DeepSeek-V4.1-Flash-1214-EXL3-2xDGX-Spark-TP2)).
 
 This experiment ran native-format draft weights on two NVLinked RTX 3090s for a target on two DGX Sparks. The worker was fast in isolation, but later engine tests found no clear speed gain. It never entered production.
 
-**Hugging Face:** [Card and files](https://huggingface.co/ProprietaryLegal/dsv41-native-1017-drafter-sm86) · **DGX sPLIce:** [GitHub](https://github.com/ProprietaryLegal/DGX-sPLIce-DeepSeek-V4.1-Flash-2xDGX-Spark-2xRTX3090-drafter-x86-offload) · **Collection:** [All entries](https://huggingface.co/collections/ProprietaryLegal/deepseek-v41-flash-on-2x-dgx-spark-x86-offload-6adab604a517b426ded3916e)
+**Hugging Face:** [Card and files](https://huggingface.co/ProprietaryLegal/dsv41-native-1017-drafter-sm86) · **DGX sPLIce:** [GitHub](https://github.com/ProprietaryLegal/DGX-sPLIce-DeepSeek-V4.1-Flash-2xDGX-Spark-2xRTX3090-drafter-x86-offload) · **Collection:** [All entries](https://huggingface.co/collections/ProprietaryLegal/deepseek-v41-flash-on-two-dgx-sparks)
+
+The CPU format checks run separately. The pair benchmark needs the official shards, the EXL3 control and the dependencies below.
 
 <!-- pli:blurb:start -->
 
@@ -207,9 +209,9 @@ The grouped adapter uses external [CUTLASS](https://github.com/NVIDIA/cutlass), 
 | DGX sPLIce (full stack) | [Source](https://github.com/ProprietaryLegal/DGX-sPLIce-DeepSeek-V4.1-Flash-2xDGX-Spark-2xRTX3090-drafter-x86-offload) | [Card](https://huggingface.co/ProprietaryLegal/DeepSeek-V4.1-Flash-2xDGX-Spark-x86-offload) |
 | Offload findings | [Source](https://github.com/ProprietaryLegal/dsv41-spark-offload-findings) | [Card](https://huggingface.co/ProprietaryLegal/dsv41-spark-offload-findings) |
 
-Upstream forks: [HeNryous lineage](https://github.com/ProprietaryLegal/deepseek-v41-1017-dgx-spark) · [sudoingX lineage](https://github.com/ProprietaryLegal/dgx-spark-deepseek-v41).
+Upstream forks: [HeNryous lineage](https://github.com/ProprietaryLegal/deepseek-v41-1017-dgx-spark/tree/pli/dgx-spark-offload) · [sudoingX lineage](https://github.com/ProprietaryLegal/dgx-spark-deepseek-v41).
 
-[Collection](https://huggingface.co/collections/ProprietaryLegal/deepseek-v41-flash-on-2x-dgx-spark-x86-offload-6adab604a517b426ded3916e) · [Hub](https://github.com/ProprietaryLegal/pli-labs/tree/main/research/dgx-spark-offload).
+[Collection](https://huggingface.co/collections/ProprietaryLegal/deepseek-v41-flash-on-two-dgx-sparks) · [Hub](https://github.com/ProprietaryLegal/pli-labs/tree/main/research/dgx-spark-offload).
 
 <!-- pli:footer:start -->
 

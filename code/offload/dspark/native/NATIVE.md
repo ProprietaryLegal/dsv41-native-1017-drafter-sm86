@@ -1,5 +1,7 @@
 # Native 1017 DSpark draft on the NVLink pair (N1-NATIVE)
 
+> This is the early benchmark record. The [later tests](../../../../README.md#status) failed the attention tolerance and showed no clear engine speed gain. The native worker never entered service.
+
 **In short.** The official DeepSeek-V4.1-Flash-1017 draft (`mtp.0-2`, 2,401 tensors) is stored as MXFP4 routed experts,
 FP8 E4M3 dense matrices with E8M0 32x32 block scales, and BF16 / FP32 small tensors; it shares the target's BF16
 embedding and BF16 head. This directory serves those official values on x86host's two RTX 3090s without any lossy
